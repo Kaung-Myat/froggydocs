@@ -24,16 +24,15 @@ No long-lived npm token is required by the release workflow.
 Keep these versions identical:
 
 - `package.json`
-- `pubspec.yaml`
-- `lib/src/version.dart`
+- `Cargo.toml`
 - Git tag, prefixed with `v`
 
 Verify the release locally:
 
 ```bash
-dart pub get
-dart analyze
-dart test
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test
 npm run verify-version
 npm test
 npm pack --dry-run
@@ -54,8 +53,8 @@ git push origin v1.3.0-beta.1
 
 The release workflow performs the following operations in order:
 
-1. Runs Dart and Node.js tests and verifies version synchronization.
-2. Builds Linux x64/arm64, macOS x64/arm64, and Windows x64 executables.
+1. Runs Rust and Node.js tests and verifies version synchronization.
+2. Builds Linux x64/arm64, macOS x64/arm64, and Windows x64 binaries.
 3. Creates `checksums.txt` with SHA-256 hashes.
 4. Publishes the binaries and checksum manifest to GitHub Releases.
 5. Downloads and verifies the released Linux binary through the npm launcher.

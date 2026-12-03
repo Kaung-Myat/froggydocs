@@ -2,52 +2,52 @@
 
 ## Overview
 
-FroggyDocs is a cross-platform tool designed to auto-generate interactive API documentation from code annotations. It supports multiple programming languages (JavaScript, Python, Go, Ruby, etc.) and provides a modern web interface for viewing and testing API endpoints.
+FroggyDocs is a cross-platform tool designed to auto-generate interactive API documentation from code annotations. It supports multiple programming languages (JavaScript, Python, Go, Ruby, and others) and provides a modern web interface for viewing and testing API endpoints.
 
 ### Core Technologies
-- **Language:** Dart (SDK ^3.11.5)
-- **Frontend Framework:** [Jaspr](https://pub.dev/packages/jaspr) (Dart web framework)
-- **HTTP Server:** [Shelf](https://pub.dev/packages/shelf)
-- **CLI Utilities:** `package:args`, `package:watcher`
-- **Specification:** OpenAPI 3.0.0
+
+- **Language:** Rust
+- **Frontend:** Static web assets (`frontend/web/`) embedded into the binary
+- **HTTP Server:** [axum](https://github.com/tokio-rs/axum)
+- **CLI / Watching:** `clap`, `notify`
+- **Specification:** OpenAPI 3.0.0 / 3.1
 
 ### Architecture
-- **CLI (`bin/froggy_docs.dart`):** The entry point for commands like `serve` and `watch`.
-- **Parser Engine (`lib/src/parser_engine.dart`):** Scans source files for comments starting with `@api` and other tags to build the OpenAPI specification.
-- **Web Server (`lib/src/web_server.dart`):** Serves the generated documentation and handles API proxying for the "Try It Out" feature.
-- **Frontend (`frontend/`):** A client-side Jaspr application that consumes the generated `froggy_docs.json` and renders the UI.
+
+- **CLI (`src/main.rs`, `src/cli.rs`):** The entry point for commands like `serve` and `watch`.
+- **Parser (`src/parser.rs`):** Scans source files for comments starting with `@api` and other tags to build the OpenAPI specification.
+- **Web Server (`src/server.rs`):** Serves the generated documentation and handles API proxying for the "Try It Out" feature.
+- **Frontend (`frontend/web/`):** Static assets that consume the generated `froggy_docs.json` and render the UI.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-- Dart SDK installed and configured.
+
+- Rust toolchain installed and configured.
 - (Optional) Node.js/npm for global installation.
 - (Optional) Docker for containerized deployment.
 
 ### Development Setup
-1.  **Install dependencies:**
+
+1.  **Build the project:**
+
     ```bash
-    dart pub get
-    cd frontend && dart pub get
+    cargo build
     ```
 
 2.  **Run the CLI locally:**
-    ```bash
-    dart bin/froggy_docs.dart serve
-    ```
 
-3.  **Build the frontend:**
     ```bash
-    cd frontend
-    dart run build_runner build
+    cargo run -- serve
     ```
 
 ### Testing
-Run tests using the standard Dart test runner:
+
 ```bash
-dart test
+cargo test
+npm test
 ```
 
 ---
@@ -55,6 +55,7 @@ dart test
 ## Development Conventions
 
 ### Annotation Syntax
+
 The parser scans for specific tags in comments. Supported languages use their standard comment prefixes (e.g., `//` for JS/Dart, `#` for Python).
 
 | Tag | Description | Example |
@@ -67,33 +68,34 @@ The parser scans for specific tags in comments. Supported languages use their st
 | `@auth` | Marks the endpoint as requiring authentication | `@auth` |
 
 ### Coding Standards
-- Follow the [Dart Style Guide](https://dart.dev/guides/language/effective-dart/style).
-- Use `package:lints/recommended.yaml` for static analysis.
-- Ensure all new logic is added to `lib/src/` and properly exported if necessary.
-- Frontend components should be modular Jaspr components located in `frontend/lib/`.
+
+- Run `cargo fmt` and `cargo clippy --all-targets --all-features -- -D warnings` before opening changes.
+- Ensure all new logic is added to `src/` and its module is declared in `main.rs`.
+- Frontend assets are static files located in `frontend/web/`.
 
 ---
 
 ## Deployment and Distribution
 
 ### npm
-The project includes a `package.json` for distribution via npm. The main executable is linked to `bin/froggy-docs` (which may be a wrapper script or compiled binary in the distributed package).
+
+The project includes a `package.json` for distribution via npm. The npm package is a small Node.js launcher that downloads and verifies the matching native Rust binary from GitHub Releases.
 
 ### Docker
+
 A `Dockerfile` is provided for containerization.
+
 ```bash
 docker build -t froggy-docs .
 docker run -p 8080:8080 froggy-docs
 ```
 
-### Pub
-Distributed as a Dart package on [pub.dev](https://pub.dev/packages/froggy_docs).
-
 ---
 
 ## Key Files
-- `bin/froggy_docs.dart`: CLI entry point and command handling.
-- `lib/src/parser_engine.dart`: Core logic for parsing annotations and generating OpenAPI JSON.
-- `lib/src/web_server.dart`: Shelf-based server with proxy support.
-- `frontend/lib/app.dart`: Main frontend logic and UI rendering.
-- `frontend/web/froggy_docs.json`: The generated OpenAPI specification used by the frontend.
+
+- `src/main.rs`: CLI entry point.
+- `src/parser.rs`: Core logic for parsing annotations and generating OpenAPI JSON.
+- `src/server.rs`: axum-based server with proxy support.
+- `frontend/web/`: Static documentation UI assets.
+- `frontend/web/froggy_docs.json`: The fallback OpenAPI specification embedded into the binary.

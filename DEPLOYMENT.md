@@ -17,7 +17,7 @@ requests require an explicit confirmation.
 From the FroggyDocs package:
 
 ```bash
-dart run bin/froggy_docs.dart build \
+froggy-docs build \
   --project ../your-api \
   --output dist
 ```

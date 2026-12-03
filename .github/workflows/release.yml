@@ -12,16 +12,16 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: dart-lang/setup-dart@v1
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          sdk: stable
+          components: rustfmt, clippy
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - run: dart pub get
-      - run: dart analyze
-      - run: dart test
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+      - run: cargo test
       - run: npm test
       - run: npm run verify-version
       - run: npm pack --dry-run
@@ -34,24 +34,29 @@ jobs:
         include:
           - os: ubuntu-latest
             asset: froggy-docs-linux-x64
+            exe_suffix: ''
           - os: ubuntu-24.04-arm
             asset: froggy-docs-linux-arm64
+            exe_suffix: ''
           - os: macos-15-intel
             asset: froggy-docs-darwin-x64
+            exe_suffix: ''
           - os: macos-15
             asset: froggy-docs-darwin-arm64
+            exe_suffix: ''
           - os: windows-latest
             asset: froggy-docs-win32-x64.exe
+            exe_suffix: '.exe'
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-      - run: dart pub get
-      - run: dart compile exe bin/froggy_docs.dart -o ${{ matrix.asset }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - name: Rename binary
+        shell: bash
+        run: mv "target/release/froggy-docs${{ matrix.exe_suffix }}" "${{ matrix.asset }}"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.asset }}

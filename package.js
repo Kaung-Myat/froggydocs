@@ -168,11 +168,7 @@ async function runCommand(args) {
   return new Promise((resolve, reject) => {
     const child = spawn(binaryPath, args, {
       stdio: 'inherit',
-      shell: false,
-      env: {
-        ...process.env,
-        FROGGY_DOCS_WEB_DIR: path.join(__dirname, 'frontend', 'web')
-      }
+      shell: false
     });
     child.on('close', code => resolve(code == null ? 1 : code));
     child.on('error', reject);

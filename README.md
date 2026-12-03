@@ -2,11 +2,10 @@
 
 Language-agnostic API documentation from OpenAPI JSON/YAML, live OpenAPI URLs, or source annotations. FroggyDocs serves an interactive documentation UI with request testing, live reload, backend proxying, and static site export.
 
-**Current version:** `1.3.0-beta.1`
+**Current version:** `1.3.0`
 
-[![Pub](https://img.shields.io/pub/v/froggy_docs.svg)](https://pub.dev/package/froggy_docs)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![npm](https://img.shields.io/npm/v/froggy-docs/beta.svg)](https://www.npmjs.com/package/froggy-docs)
+[![npm](https://img.shields.io/npm/v/froggy-docs/latest.svg)](https://www.npmjs.com/package/froggy-docs)
 
 Repository: [Kaung-Myat/froggydocs](https://github.com/Kaung-Myat/froggydocs)
 
@@ -35,20 +34,20 @@ Repository: [Kaung-Myat/froggydocs](https://github.com/Kaung-Myat/froggydocs)
 The npm package installs a Node.js launcher that downloads and verifies the matching native binary from GitHub Releases.
 
 ```bash
-npm install -g froggy-docs@beta
+npm install -g froggy-docs
 froggy-docs --version
 froggy-docs install   # optional; downloads the binary early
 ```
 
 Requires Node.js 18 or later. Supported binaries: Linux x64/arm64, macOS x64/arm64, Windows x64.
 
-### Dart (development / from source)
+### Rust (development / from source)
 
 ```bash
 git clone https://github.com/Kaung-Myat/froggydocs.git
 cd froggydocs
-dart pub get
-dart run bin/froggy_docs.dart --help
+cargo build
+cargo run -- --help
 ```
 
 ### Docker
@@ -60,7 +59,7 @@ docker run --rm -p 8080:8080 -v "$(pwd):/app" -w /app froggy-docs serve --projec
 
 ### Standalone binaries
 
-Download platform assets from the [GitHub Releases](https://github.com/Kaung-Myat/froggydocs/releases) page for the matching version tag (for example `v1.3.0-beta.1`).
+Download platform assets from the [GitHub Releases](https://github.com/Kaung-Myat/froggydocs/releases) page for the matching version tag (for example `v1.3.0`).
 
 ---
 
@@ -175,10 +174,10 @@ froggy-docs serve \
 
 See [docs/openapi.md](docs/openapi.md) for validation, security limits, and framework examples.
 
-From a Dart checkout:
+From a source checkout:
 
 ```bash
-dart run bin/froggy_docs.dart serve --project ../express-mvc-starter --proxy http://127.0.0.1:3000
+cargo run -- serve --project ../express-mvc-starter --proxy http://127.0.0.1:3000
 ```
 
 ### Proxy notes
@@ -296,14 +295,12 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for Nginx subpath hosting, access control, CO
 
 ## Development
 
-Prerequisites: Dart SDK matching `pubspec.yaml` (`^3.11.5`).
+Prerequisites: a recent Rust toolchain and Node.js 18+ for the npm launcher tests.
 
 ```bash
-dart pub get
-cd frontend && dart pub get && cd ..
-
-dart analyze
-dart test
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test
 npm test
 npm run verify-version
 ```
@@ -311,7 +308,7 @@ npm run verify-version
 Run the CLI against a fixture API (for example the sibling Express starter):
 
 ```bash
-dart run bin/froggy_docs.dart serve --project ../express-mvc-starter --proxy http://127.0.0.1:3000
+cargo run -- serve --project ../express-mvc-starter --proxy http://127.0.0.1:3000
 ```
 
 Release process for maintainers: [RELEASE.md](RELEASE.md). Project internals overview: [ABOUT.md](ABOUT.md).
@@ -322,14 +319,15 @@ Release process for maintainers: [RELEASE.md](RELEASE.md). Project internals ove
 
 | Component | Role |
 |-----------|------|
-| `bin/froggy_docs.dart` | CLI entrypoint |
-| `lib/src/parser_engine.dart` | Annotation parsing and OpenAPI generation |
-| `lib/src/openapi_spec_loader.dart` | OpenAPI JSON/YAML loading, validation, reference expansion, and safe output |
-| `lib/src/specification_watcher.dart` | Local specification watching and remote polling |
-| `lib/src/web_server.dart` | Shelf HTTP server, static assets, API/media proxy |
-| `lib/src/watcher_engine.dart` | File watching and regeneration |
-| `lib/src/froggy_config.dart` | YAML / legacy JSON configuration |
-| `frontend/web/` | Documentation UI assets consumed by `serve` and `build` |
+| `src/main.rs`, `src/cli.rs` | CLI entrypoint and command dispatch |
+| `src/parser.rs` | Annotation parsing and OpenAPI generation |
+| `src/openapi.rs` | OpenAPI JSON/YAML loading, validation, reference expansion, and safe output |
+| `src/spec_watcher.rs` | Local specification watching and remote polling |
+| `src/server.rs` | axum HTTP server, static assets, API/media proxy |
+| `src/watcher.rs` | File watching and regeneration |
+| `src/config.rs` | YAML / legacy JSON configuration |
+| `src/assets.rs` | Embedded documentation UI assets |
+| `frontend/web/` | Documentation UI assets embedded into the binary |
 | `package.js` | npm launcher with checksum-verified binary install |
 
 ---
@@ -338,8 +336,8 @@ Release process for maintainers: [RELEASE.md](RELEASE.md). Project internals ove
 
 1. Fork the repository.
 2. Create a feature branch.
-3. Run `dart analyze`, `dart test`, and `npm test` before opening a pull request.
-4. Keep `package.json`, `pubspec.yaml`, and `lib/src/version.dart` synchronized when changing the version.
+3. Run `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test`, and `npm test` before opening a pull request.
+4. Keep `package.json` and `Cargo.toml` synchronized when changing the version.
 
 ---
 

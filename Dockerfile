@@ -1,49 +1,31 @@
 # FroggyDocs Dockerfile
-# Multi-stage build for smaller image
+# Multi-stage build for a smaller image.
 
 # Stage 1: Build
-FROM dart:stable AS builder
+FROM rust:1-bookworm AS builder
 
 WORKDIR /app
-
-# Copy source
 COPY . .
-RUN dart pub get
-
-# Compile the executable
-RUN dart compile exe bin/froggy_docs.dart -o froggy-docs
+RUN cargo build --release
 
 # Stage 2: Runtime
-FROM debian:stable-slim
+FROM debian:bookworm-slim
 
-# Install curl for healthcheck
+# Install curl for the healthcheck.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Copy compiled binary from builder
-COPY --from=builder /app/froggy-docs /usr/local/bin/froggy-docs
-
-# Copy docs and static files
-COPY frontend/deploy/web /app/frontend/web
-COPY frontend/web/froggy_docs.json /app/frontend/web/froggy_docs.json
-
-# Make executable
+# Copy the self-contained binary (static web assets are embedded).
+COPY --from=builder /app/target/release/froggy-docs /usr/local/bin/froggy-docs
 RUN chmod +x /usr/local/bin/froggy-docs
 
-# Expose default port
 EXPOSE 8080
 
-# Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:8080/ || exit 1
 
-# Default command
-CMD ["froggy-docs", "serve", "-h", "0.0.0.0"]
-
-# Alternative commands:
-# docker run -p 8080:8080 froggy-docs serve -p 8080
-# docker run -p 3000:8080 froggy-docs serve -p 3000
-# docker run -v $(pwd):/app froggy-docs serve
+CMD ["froggy-docs", "serve", "--host", "0.0.0.0"]

@@ -23,22 +23,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Dart SDK
-        uses: dart-lang/setup-dart@v1
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
-          sdk: stable
+          components: rustfmt, clippy
 
-      - name: Install dependencies
-        run: dart pub get
+      - name: Check formatting
+        run: cargo fmt --check
 
-      - name: Run analyzer
-        run: dart analyze
+      - name: Run lints
+        run: cargo clippy --all-targets --all-features -- -D warnings
 
       - name: Run tests
-        run: dart test
+        run: cargo test
 
-      - name: Build FroggyDocs
-        run: dart run bin/froggy_docs.dart build --output dist/pages --base-path /froggydocs/
+      - name: Build FroggyDocs site
+        run: cargo run -- build --output dist/pages --base-path /froggydocs/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

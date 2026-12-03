@@ -3,16 +3,22 @@
 .pub/
 .packages
 *.lock
+!Cargo.lock
 *.log
+
+# Rust
+target/
 
 # Build outputs
 bin/*.dill
 *.aot
+dist/
 
 # IDE
 .idea/
 .vscode/
 *.iml
+.commandcode/
 
 # OS
 .DS_Store

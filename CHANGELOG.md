@@ -1,3 +1,11 @@
+## 1.3.0
+
+- Rewrote the CLI and backend in Rust (single self-contained binary with embedded web assets).
+- Replaced the Dart HTTP server with axum and the file watcher with notify.
+- Added a `--host` option so the docs server can bind to `0.0.0.0` in containers.
+- Added typed configuration parsing and stricter static analysis (clippy).
+- Promoted the npm package to a stable release.
+
 ## 1.3.0-beta.1
 
 - Added local OpenAPI 3.0/3.1 JSON and YAML input with `--spec`.
